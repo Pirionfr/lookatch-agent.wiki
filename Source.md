@@ -2,12 +2,32 @@ Sources are independent modules that can read data from a type.
 
 Currently supported sources are :
 
-- MySQL CDC
 - MySQL Query
+- MySQL CDC
+- PostgresSQL Query
+- PostgresSQL CDC
+- MSSQL Query
+- tail file (alpha)
+- Syslog (alpha)
 
+## MySQL Query
+
+MySQL Query use JDBC driver to connect.
+
+Parameter to set:
+```
+host          database IP or public hostname
+port          database port
+user          replication user
+password      password of replication user
+```
+
+User must have this right:
+```
+SELECT
+```
 
 ## MySQL CDC
-
 
 MySQL CDC is use to determine (and track) the data that has changed.
 
@@ -53,22 +73,4 @@ bind-address            = 0.0.0.0
 server-id               = 1
 log_bin                 = /var/log/mysql/mysql-bin.log
 binlog_format 			= ROW
-```
-
-## MySQL Query
-
-
-MySQL Query use JDBC driver to connect.
-
-Parameter to set:
-```
-host          database IP or public hostname
-port          database port
-user          replication user
-password      password of replication user
-```
-
-User must have this right:
-```
-SELECT
 ```
