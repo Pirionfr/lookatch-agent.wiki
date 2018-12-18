@@ -76,7 +76,43 @@ binlog_format 			= ROW
 ```
 ## PostgresSQL Query
 
+PostgresSQL Query use JDBC driver to connect.
+
+
 ## PostgresSQL CDC
+
+PostgresSQL CDC is use to determine (and track) the data that has changed.
+It use logical decoding with wal2json output plugin
+
+
+### Set-up PostgreSQL wal2json connector
+
+#### Dependencies: 
+
+* Required postgresql-<version>
+* Required postgresql-server-dev-<version>
+* Required libpq-dev
+* Required make
+* Required gcc
+
+#### Installation: 
+```
+$ git clone https://github.com/eulerto/wal2json.git
+$ PATH=/path/to/bin/pg_config:$PATH
+$ USE_PGXS=1 make
+$ USE_PGXS=1 make install
+```
+#### plug-in setup:
+
+Copy generates file named "wal2json.so" in PG libs folder.
+```
+$ mv wal2json.so /usr/lib/postgresql/<version>/lib/
+```
+Restart PG:
+```
+$ service postgresql restart
+```
+
 
 ## MSSQL Query (alpha)
 ## tail file (alpha)
