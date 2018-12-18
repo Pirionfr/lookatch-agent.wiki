@@ -1,6 +1,3 @@
-# Source
-
-
 Sources are independent modules that can read data from a type.
 
 Currently supported sources are :
