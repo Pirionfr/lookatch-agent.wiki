@@ -6,7 +6,7 @@ Currently supported sources are :
 - MySQL CDC
 - PostgresSQL Query
 - PostgresSQL CDC
-- MSSQL Query
+- MSSQL Query (alpha)
 - tail file (alpha)
 - Syslog (alpha)
 
