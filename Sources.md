@@ -7,7 +7,7 @@ Currently supported sources are :
 - PostgresSQL Query
 - PostgresSQL CDC
 - MSSQL Query (alpha)
-- tail file (alpha)
+- Tail file (alpha)
 - Syslog (alpha)
 
 ## MySQL Query
@@ -78,11 +78,34 @@ binlog_format 			= ROW
 
 PostgresSQL Query use JDBC driver to connect.
 
+### User configuration
+User must have this right:
+```
+CONNECT
+SELECT
+```
+For examples : 
+```
+$ CREATE USER monUser WITH NOCREATEDB PASSWORD 'monPassword';;
+$ GRANT CONNECT ON DATABASE maBase TO monUser;
+$ GRANT SELECT ON ALL TABLES IN SCHEMA public TO monUser;
+```
 
 ## PostgresSQL CDC
 
-PostgresSQL CDC is use to determine (and track) the data that has changed.
-It use logical decoding with wal2json output plugin
+To connect to the replication slot we use the PostgreSQL driver and toolkit for Go pgx ( https://github.com/jackc/pgx )
+
+we connect the agent to the replication slot and wait for Replication Message.
+
+In parallel every 10 seconds (to prevent network overload that a continuous ack sending could generate) we send replication status of the connection and send the current replication offset position, we also check if the connection is alive and reconnect if not.
+
+we can receive 2 kind of message :
+* a wall Message
+* a Server Heart beat
+
+The wall Message is Unmarshalled and send to the output channel. if the event is not readable we skip it.
+
+The Server Heart beat help to update status. if ServerTime = 1  the server is requesting a standby status, so we send one. That way, if a disconnection occurs menure client, when reconnecting will be able  to restart from previously saved point instead of reading from beginning. It also prevent PG from storing replication history locally.
 
 
 ### Set-up PostgreSQL wal2json connector
@@ -112,8 +135,25 @@ Restart PG:
 ```
 $ service postgresql restart
 ```
+#### Replication Slot creation:
 
+this SQL command had to be performed on every databases you want to replicate, just replace "maBase" by your database name.
+```
+$  SELECT * FROM pg_create_logical_replication_slot('collector_maBase', 'wal2json');
+```
 
+### User configuration
+User must have this right:
+```
+REPLICATION
+```
+For examples : 
+```
+$ CREATE USER monUser WITH NOCREATEDB PASSWORD 'monPassword';
+$ ALTER ROLE monUser WITH REPLICATION;
+$ GRANT CONNECT ON DATABASE maBase TO monUser;
+$ GRANT SELECT ON ALL TABLES IN SCHEMA public TO monUser;
+```
 ## MSSQL Query (alpha)
-## tail file (alpha)
+## Tail file (alpha)
 ## Syslog (alpha)
