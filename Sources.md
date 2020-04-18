@@ -39,7 +39,6 @@ host          database IP or public hostname
 port          database port
 user          replication user
 password      password of replication user
-slave_id      you must use the server-id option to establish a unique replication ID in the range from 1 to 232 − 1.
 old_value     set true if you want old value in events
 ```
 
